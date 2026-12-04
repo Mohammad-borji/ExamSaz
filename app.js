@@ -202,34 +202,43 @@ function renderQuestions(questions) {
 let pastePending = false;
 let previousText = textarea.value;
 
+let pasteTimer = null;
+
+// تشخیص Paste
 textarea.addEventListener("paste", () => {
     pastePending = true;
 
     addActivity(question.id, "paste_count");
 
-    setTimeout(() => {
+    clearTimeout(pasteTimer);
+
+    pasteTimer = setTimeout(() => {
         pastePending = false;
-    }, 100);
+    }, 500);
 });
 
+// تشخیص Cut
 textarea.addEventListener("cut", () => {
     addActivity(question.id, "cut_count");
 });
 
+// تشخیص تغییرات متن
 textarea.addEventListener("input", (event) => {
     const questionId = question.id;
     const inputType = event.inputType || "";
 
     const currentText = textarea.value;
 
-    const isPasteOrDrop =
+    const isPaste =
         pastePending ||
         inputType === "insertFromPaste" ||
-        inputType === "insertFromDrop";
+        inputType === "insertFromDrop" ||
+        inputType === "insertFromYank";
 
     const isDelete = inputType.startsWith("delete");
 
-    if (!isDelete && !isPasteOrDrop) {
+    // اگر Paste بوده، آن را تایپ معمولی حساب نکن
+    if (!isDelete && !isPaste) {
         const addedCharacters = Math.max(
             0,
             currentText.length - previousText.length
@@ -240,7 +249,11 @@ textarea.addEventListener("input", (event) => {
         }
     }
 
-    if (isDelete && inputType !== "deleteByCut") {
+    // تشخیص حذف
+    if (
+        isDelete &&
+        inputType !== "deleteByCut"
+    ) {
         addActivity(questionId, "delete_count");
     }
 
@@ -249,6 +262,7 @@ textarea.addEventListener("input", (event) => {
     scheduleAnswerSave(textarea);
 });
 
+// ذخیره هنگام خروج از textarea
 textarea.addEventListener("blur", () => {
     clearSaveTimer(question.id);
     saveAnswer(textarea);
