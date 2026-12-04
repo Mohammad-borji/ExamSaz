@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ورود استاد | سامانه آزمون SQL</title>
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <main class="admin-container">
+
+        <section class="login-card">
+
+            <div class="login-icon">
+                <span>🔐</span>
+            </div>
+
+            <h1>ورود استاد</h1>
+
+            <p class="description">
+                برای ورود به پنل مدیریت آزمون، رمز عبور خود را وارد کنید.
+            </p>
+
+            <form id="adminLoginForm">
+
+                <div class="form-group">
+
+                    <label for="adminPassword">
+                        رمز عبور استاد
+                    </label>
+
+                    <input
+                        type="password"
+                        id="adminPassword"
+                        placeholder="رمز عبور را وارد کنید"
+                        required
+                        autocomplete="current-password"
+                    >
+
+                </div>
+
+                <button type="submit" id="loginButton">
+                    ورود به پنل مدیریت
+                </button>
+
+            </form>
+
+            <p id="loginStatus" role="status"></p>
+
+            <a href="index.html" class="back-link">
+                بازگشت به صفحه دانشجو
+            </a>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="admin.js"></script>
+
+</body>
+
+</html>

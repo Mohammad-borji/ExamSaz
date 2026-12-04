@@ -1,0 +1,592 @@
+/* ==========================================================
+   سامانه آزمون SQL — طراحی مجدد (موبایل‌اول)
+   فونت: Vazirmatn | جهت: RTL
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. Tokens
+---------------------------------------------------------- */
+
+:root {
+    --ink: #14232e;
+    --ink-soft: #3b4c59;
+    --muted: #5f7080;
+    --line: #dde4e8;
+    --line-strong: #c7d1d8;
+
+    --bg: #eaeff2;
+    --surface: #ffffff;
+    --surface-2: #f5f8f9;
+
+    --brand: #0d6b6b;
+    --brand-strong: #084f50;
+    --brand-bright: #3fbfb3;
+    --brand-soft: #def1ef;
+
+    --danger: #b42318;
+    --danger-soft: #fde8e6;
+    --ok: #17794a;
+    --ok-soft: #dcf3e5;
+
+    --r-sheet: 24px;
+    --r-item: 16px;
+    --r-field: 12px;
+
+    --shadow-panel: 0 1px 2px rgba(20, 35, 46, 0.05),
+                    0 12px 28px -16px rgba(20, 35, 46, 0.18);
+
+    --font: "Vazirmatn", Tahoma, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-code: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    /* فاصله‌های صفحه (در موبایل کمتر می‌شود) */
+    --pad-x: 24px;
+    --pad-top: 40px;
+    --top: calc(var(--pad-top) + env(safe-area-inset-top, 0px));
+}
+
+/* ----------------------------------------------------------
+   2. Base
+---------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.8;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+    line-height: 1.5;
+    font-weight: 700;
+}
+
+:focus-visible {
+    outline: 3px solid var(--brand-bright);
+    outline-offset: 2px;
+}
+
+.container {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+    padding:
+        var(--top)
+        max(var(--pad-x), env(safe-area-inset-right, 0px))
+        calc(40px + env(safe-area-inset-bottom, 0px))
+        max(var(--pad-x), env(safe-area-inset-left, 0px));
+}
+
+/* ----------------------------------------------------------
+   3. Shared: brand mark, buttons, fields
+---------------------------------------------------------- */
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--brand-bright);
+    color: #0b2a2e;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+input {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    font: inherit;
+    font-size: 16px; /* جلوگیری از زوم خودکار در iOS */
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-field);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #8a99a6;
+}
+
+input:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(13, 107, 110, 0.16);
+}
+
+button {
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 54px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: var(--r-field);
+    background: var(--brand);
+    color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease;
+}
+
+button:hover {
+    background: var(--brand-strong);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    background: #9db1b3;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ----------------------------------------------------------
+   4. Login
+---------------------------------------------------------- */
+
+#loginSection {
+    max-width: 460px;
+    margin: 2vh auto 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sheet);
+    box-shadow: var(--shadow-panel);
+}
+
+.login-hero {
+    position: relative;
+    isolation: isolate;
+    padding: 32px 28px 34px;
+    background: linear-gradient(135deg, #0f2a33 0%, #123c43 100%);
+    color: #fff;
+}
+
+/* الگوی هندسی هشت‌پر، بسیار کم‌رنگ */
+.login-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='white' stroke-width='1.2'%3E%3Cpath d='M16 16h32v32H16z'/%3E%3Cpath d='M32 6l26 26-26 26L6 32z'/%3E%3C/svg%3E");
+    opacity: 0.1;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 70%);
+            mask-image: linear-gradient(to right, #000 0%, transparent 70%);
+}
+
+.login-hero .brand-mark {
+    margin-bottom: 18px;
+}
+
+.login-hero h1 {
+    font-size: 26px;
+    color: #fff;
+}
+
+.login-hero p {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 14.5px;
+}
+
+.login-body {
+    padding: 28px;
+}
+
+.form-group + .form-group {
+    margin-top: 18px;
+}
+
+#studentForm button[type="submit"] {
+    margin-top: 26px;
+    min-height: 56px;
+}
+
+#status {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: var(--r-field);
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-size: 14px;
+    text-align: start;
+}
+
+#status:empty {
+    display: none;
+}
+
+#status[data-type="error"] {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+#status[data-type="success"] {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.login-note {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ----------------------------------------------------------
+   5. Exam Header (چسبیده به بالا؛ زمان همیشه دیده می‌شود)
+---------------------------------------------------------- */
+
+.exam-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "title  label"
+        "info   timer"
+        "status status";
+    column-gap: 16px;
+    align-items: center;
+
+    /* ادغام با لبهٔ بالای صفحه */
+    margin-top: calc(var(--top) * -1);
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 14px;
+
+    background: linear-gradient(135deg, #0f2a33 0%, #123c43 100%);
+    color: #fff;
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 10px 24px -14px rgba(15, 31, 40, 0.55);
+}
+
+/* چون .timer-container فقط یک پوشش است، فرزندانش مستقیم در گرید قرار می‌گیرند */
+.timer-container {
+    display: contents;
+}
+
+.exam-header h1 {
+    grid-area: title;
+    font-size: 18px;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#studentInfo {
+    grid-area: info;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13.5px;
+    line-height: 1.6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.timer-container > span {
+    grid-area: label;
+    justify-self: end;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#timer {
+    grid-area: timer;
+    justify-self: end;
+    direction: ltr;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+#timerStatus {
+    grid-area: status;
+    margin-top: 10px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 13.5px;
+    line-height: 1.7;
+}
+
+#timerStatus:empty {
+    display: none;
+}
+
+/* کمتر از یک دقیقه (نیازمند data-urgent در JS؛ توضیح در پاسخ) */
+.exam-header:has(#timer[data-urgent="true"]) {
+    background: linear-gradient(135deg, #5a1812 0%, #7a2218 100%);
+}
+
+#timer[data-urgent="true"] {
+    color: #ffd9d3;
+    animation: timer-pulse 1.4s ease-in-out infinite;
+}
+
+/* آزمون ثبت‌شده */
+#examSection[data-state="locked"] .exam-header {
+    background: linear-gradient(135deg, #0f4a45 0%, #14625a 100%);
+}
+
+#examSection[data-state="locked"] #timerStatus {
+    background: rgba(63, 191, 179, 0.28);
+}
+
+@keyframes timer-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.55; }
+}
+
+/* ----------------------------------------------------------
+   6. Questions
+---------------------------------------------------------- */
+
+#questionsContainer {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.question-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "title  score"
+        "desc   desc"
+        "answer answer"
+        "save   save";
+    align-items: center;
+    padding: 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-item);
+    box-shadow: var(--shadow-panel);
+    transition: border-color 0.15s ease;
+}
+
+.question-card:focus-within {
+    border-color: var(--brand);
+}
+
+/* شمارهٔ سؤال */
+.question-card > h3 {
+    grid-area: title;
+    justify-self: start;
+    padding: 2px 14px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+    font-size: 13.5px;
+    line-height: 1.9;
+}
+
+/* نمره */
+.question-card > p:nth-of-type(1) {
+    grid-area: score;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+/* متن سؤال */
+.question-card > p:nth-of-type(2) {
+    grid-area: desc;
+    margin: 16px 0;
+    font-size: 16px;
+    line-height: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
+    text-align: start;
+}
+
+/* کادر پاسخ SQL */
+.sql-answer {
+    grid-area: answer;
+    display: block;
+    width: 100%;
+    min-height: 200px;
+    padding: 14px 16px;
+    font-family: var(--font-code);
+    font-size: 16px; /* جلوگیری از زوم در iOS */
+    line-height: 1.7;
+    color: var(--ink);
+    background: #f6f8fa;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-field);
+    resize: vertical;
+    tab-size: 4;
+    unicode-bidi: plaintext;
+    text-align: start;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.sql-answer::placeholder {
+    font-family: var(--font);
+}
+
+.sql-answer:focus {
+    background: #fff;
+}
+
+.sql-answer:disabled {
+    background: #eceff2;
+    color: var(--muted);
+    cursor: not-allowed;
+    -webkit-text-fill-color: var(--muted);
+}
+
+/* وضعیت ذخیره */
+.save-status {
+    grid-area: save;
+    margin-top: 10px;
+    min-height: 1.7em;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* ----------------------------------------------------------
+   7. Final Submit
+---------------------------------------------------------- */
+
+.submit-area {
+    margin-top: 24px;
+    padding: 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-item);
+    box-shadow: var(--shadow-panel);
+}
+
+.submit-hint {
+    margin-bottom: 14px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+#submitExam {
+    min-height: 58px;
+    font-size: 16.5px;
+}
+
+/* ----------------------------------------------------------
+   8. Responsive
+---------------------------------------------------------- */
+
+/* موبایل: فشرده‌تر و لبه‌تا‌لبه برای هدر */
+@media (max-width: 640px) {
+
+    :root {
+        --pad-x: 12px;
+        --pad-top: 12px;
+    }
+
+    #loginSection {
+        margin-top: 0;
+    }
+
+    .login-hero {
+        padding: 28px 22px 30px;
+    }
+
+    .login-body {
+        padding: 24px 20px;
+    }
+
+    .exam-header {
+        margin-inline: calc(var(--pad-x) * -1);
+        padding-inline: max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-left, 0px));
+        border-radius: 0 0 18px 18px;
+    }
+
+    #timer {
+        font-size: 28px;
+    }
+
+    #questionsContainer {
+        margin-top: 16px;
+        gap: 14px;
+    }
+
+    .question-card,
+    .submit-area {
+        padding: 16px;
+    }
+
+    .sql-answer {
+        min-height: 180px;
+    }
+}
+
+/* دسکتاپ: کمی فضای بیشتر */
+@media (min-width: 900px) {
+
+    .question-card,
+    .submit-area {
+        padding: 28px;
+    }
+
+    .sql-answer {
+        min-height: 220px;
+    }
+
+    #timer {
+        font-size: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+
+    #timer[data-urgent="true"] {
+        animation: none;
+    }
+}

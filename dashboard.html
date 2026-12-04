@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f2a33">
+
+    <title>پنل مدیریت آزمون</title>
+
+    <!-- Vazirmatn: فونت فارسی -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+    <main class="dashboard-container">
+
+        <!-- Header -->
+        <header class="dashboard-header">
+
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="4" width="14" height="17" rx="3"></rect>
+                        <path d="M9 4.5h6"></path>
+                        <path d="m9 13 2 2 4-4.5"></path>
+                    </svg>
+                </span>
+
+                <div>
+                    <h1>پنل مدیریت آزمون</h1>
+                    <p>مدیریت آزمون‌ها و مشاهده شرکت‌کنندگان</p>
+                </div>
+            </div>
+
+            <nav class="header-nav" aria-label="دسترسی سریع">
+                <a href="#createExamSection">ایجاد آزمون</a>
+                <a href="#allExamsSection">همه آزمون‌ها</a>
+            </nav>
+
+        </header>
+
+
+        <!-- Dashboard Status -->
+        <div
+            id="dashboardStatus"
+            class="dashboard-status"
+            role="status"
+            aria-live="polite"
+        >
+            در حال بارگذاری پنل مدیریت...
+        </div>
+
+
+        <div id="dashboardContent" hidden>
+
+            <div class="dashboard-layout">
+
+                <!-- Create New Exam -->
+                <aside class="dashboard-side">
+
+                    <section class="create-exam-section" id="createExamSection">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>ایجاد آزمون جدید</h2>
+                                <p>اطلاعات آزمون را وارد و سؤالات را اضافه کنید.</p>
+                            </div>
+                        </div>
+
+                        <form id="createExamForm">
+
+                            <div class="form-group">
+
+                                <label for="examTitle">
+                                    عنوان آزمون
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="examTitle"
+                                    placeholder="مثلاً آزمون پایگاه داده"
+                                    minlength="3"
+                                    maxlength="150"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="form-grid">
+
+                                <div class="form-group">
+
+                                    <label for="examStartTime">
+                                        زمان شروع آزمون
+                                    </label>
+
+                                    <input
+                                        type="datetime-local"
+                                        id="examStartTime"
+                                        required
+                                    >
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="examDuration">
+                                        مدت آزمون (دقیقه)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="examDuration"
+                                        min="1"
+                                        max="300"
+                                        value="60"
+                                        required
+                                    >
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Questions Builder -->
+                            <div class="questions-builder">
+
+                                <div class="section-heading">
+
+                                    <h2>سؤالات آزمون</h2>
+
+                                    <button
+                                        type="button"
+                                        id="addQuestionButton"
+                                    >
+                                        + افزودن سؤال
+                                    </button>
+
+                                </div>
+
+                                <div id="questionsContainer"></div>
+
+                            </div>
+
+
+                            <div class="form-actions">
+
+                                <button
+                                    type="submit"
+                                    id="createExamButton"
+                                >
+                                    ایجاد آزمون و ذخیره سؤالات
+                                </button>
+
+                                <p id="createExamStatus" role="status" aria-live="polite"></p>
+
+                            </div>
+
+                        </form>
+
+                    </section>
+
+                </aside>
+
+
+                <div class="dashboard-main">
+
+                    <!-- Latest Exam Overview -->
+                    <section
+                        id="examOverview"
+                        class="exam-overview-container"
+                    ></section>
+
+
+                    <!-- All Exams Section -->
+                    <section class="all-exams-section" id="allExamsSection">
+
+                        <div class="section-heading">
+
+                            <div>
+                                <h2>مدیریت تمام آزمون‌ها</h2>
+
+                                <p>
+                                    مشاهده، مدیریت و دریافت خروجی آزمون‌ها
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                id="refreshExamsButton"
+                            >
+                                بروزرسانی فهرست
+                            </button>
+
+                        </div>
+
+
+                        <div id="allExamsStatus" role="status" aria-live="polite">
+                            در حال دریافت آزمون‌ها...
+                        </div>
+
+
+                        <div
+                            id="allExamsList"
+                            class="all-exams-list"
+                        ></div>
+
+                    </section>
+
+
+                    <!-- Participants Section -->
+                    <section
+                        id="participantsSection"
+                        class="participants-section"
+                        hidden
+                    >
+
+                        <div class="section-heading">
+
+                            <h2>شرکت‌کنندگان آزمون</h2>
+
+                            <span id="participantsCount">
+                                ۰ نفر
+                            </span>
+
+                        </div>
+
+
+                        <div id="participantsList">
+                            <p>در حال دریافت اطلاعات...</p>
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Dashboard JavaScript -->
+    <script
+        type="module"
+        src="dashboard.js"
+    ></script>
+
+</body>
+
+</html>

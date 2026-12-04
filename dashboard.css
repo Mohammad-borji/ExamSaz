@@ -1,0 +1,1253 @@
+/* ==========================================================
+   پنل مدیریت آزمون — طراحی مجدد
+   فونت: Vazirmatn | جهت: RTL | رسپانسیو: موبایل تا دسکتاپ
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. Design Tokens
+---------------------------------------------------------- */
+
+:root {
+    /* رنگ‌ها */
+    --ink: #14232e;
+    --ink-soft: #3b4c59;
+    --muted: #5f7080;
+    --line: #dde4e8;
+    --line-strong: #c7d1d8;
+
+    --bg: #eaeff2;
+    --surface: #ffffff;
+    --surface-2: #f5f8f9;
+
+    --brand: #0d6b6b;
+    --brand-strong: #084f50;
+    --brand-bright: #3fbfb3;
+    --brand-soft: #def1ef;
+
+    --ok: #17794a;
+    --ok-soft: #dcf3e5;
+    --danger: #b42318;
+    --danger-soft: #fde8e6;
+    --warn-soft: #fdf1d6;
+
+    /* شعاع گوشه‌ها: هر سطح اندازهٔ خودش را دارد */
+    --r-sheet: 24px;
+    --r-panel: 20px;
+    --r-item: 14px;
+    --r-field: 10px;
+
+    --shadow-panel: 0 1px 2px rgba(20, 35, 46, 0.05),
+                    0 12px 28px -16px rgba(20, 35, 46, 0.18);
+
+    --font: "Vazirmatn", Tahoma, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ----------------------------------------------------------
+   2. Base
+---------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.8;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 28px;
+    direction: rtl;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+:focus-visible {
+    outline: 3px solid var(--brand-bright);
+    outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------
+   3. Layout
+---------------------------------------------------------- */
+
+.dashboard-container {
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.dashboard-layout {
+    display: grid;
+    grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.dashboard-main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.dashboard-side {
+    min-width: 0;
+}
+
+#createExamSection,
+#allExamsSection {
+    scroll-margin-top: 20px;
+}
+
+/* ----------------------------------------------------------
+   4. Header
+---------------------------------------------------------- */
+
+.dashboard-header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 30px 34px;
+    border-radius: var(--r-sheet);
+    background: linear-gradient(135deg, #0f2a33 0%, #123c43 100%);
+    color: #fff;
+}
+
+/* الگوی هندسی هشت‌پر؛ فقط در لبهٔ چپ و محو شونده */
+.dashboard-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='white' stroke-width='1.2'%3E%3Cpath d='M16 16h32v32H16z'/%3E%3Cpath d='M32 6l26 26-26 26L6 32z'/%3E%3C/svg%3E");
+    opacity: 0.1;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 65%);
+            mask-image: linear-gradient(to right, #000 0%, transparent 65%);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.brand-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--brand-bright);
+    color: #0b2a2e;
+}
+
+.dashboard-header h1 {
+    color: #fff;
+    font-size: 26px;
+    line-height: 1.4;
+}
+
+.dashboard-header p {
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 14.5px;
+    margin-top: 2px;
+}
+
+.header-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.header-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.header-nav a:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* ----------------------------------------------------------
+   5. Status Banner
+---------------------------------------------------------- */
+
+.dashboard-status {
+    margin: 20px 0;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 14px;
+}
+
+.dashboard-status:empty {
+    display: none;
+}
+
+.dashboard-status.error,
+.dashboard-status.is-error {
+    background: var(--danger-soft);
+    border-color: #f5c2bd;
+    color: var(--danger);
+}
+
+#dashboardContent {
+    margin-top: 24px;
+}
+
+.dashboard-status:not([hidden]) + #dashboardContent {
+    margin-top: 0;
+}
+
+/* ----------------------------------------------------------
+   6. Panels (سکشن‌ها)
+---------------------------------------------------------- */
+
+.create-exam-section,
+.exam-overview,
+.statistics-section,
+.empty-state,
+.all-exams-section,
+.participants-section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    padding: 28px;
+    box-shadow: var(--shadow-panel);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-size: 20px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-top: 2px;
+}
+
+/* ----------------------------------------------------------
+   7. Buttons
+---------------------------------------------------------- */
+
+button {
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: var(--r-field);
+    background: var(--brand);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+button:hover {
+    background: var(--brand-strong);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* دکمه‌های ثانویه */
+#addQuestionButton,
+#refreshExamsButton,
+.exam-item-actions button,
+.answers-modal-close {
+    background: var(--surface);
+    color: var(--brand);
+    border-color: var(--line-strong);
+}
+
+#addQuestionButton:hover,
+#refreshExamsButton:hover,
+.exam-item-actions button:hover,
+.answers-modal-close:hover {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand-strong);
+}
+
+/* دکمه‌های حذف / خطرناک */
+.remove-question-button {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: transparent;
+}
+
+.remove-question-button:hover {
+    background: #fbd3cf;
+    color: #8f1a10;
+    border-color: transparent;
+}
+
+.remove-question-button {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 13.5px;
+}
+
+#addQuestionButton {
+    min-height: 40px;
+    padding: 0 16px;
+}
+
+/* ----------------------------------------------------------
+   8. Form Fields
+---------------------------------------------------------- */
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+input:not([type="radio"]):not([type="checkbox"]),
+textarea,
+select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 16px; /* جلوگیری از زوم خودکار در iOS */
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-field);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #8a99a6;
+}
+
+input:not([type="radio"]):not([type="checkbox"]):hover,
+textarea:hover,
+select:hover {
+    border-color: #9fb0bb;
+}
+
+input:not([type="radio"]):not([type="checkbox"]):focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(13, 107, 110, 0.16);
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+    accent-color: var(--brand);
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.9;
+}
+
+#createExamForm {
+    display: grid;
+    gap: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group {
+    min-width: 0;
+}
+
+.form-actions {
+    display: grid;
+    gap: 12px;
+}
+
+#createExamButton {
+    width: 100%;
+    min-height: 52px;
+    font-size: 15.5px;
+}
+
+#createExamStatus {
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+#createExamStatus:empty {
+    display: none;
+}
+
+#createExamStatus.success,
+#createExamStatus.is-success {
+    color: var(--ok);
+}
+
+#createExamStatus.error,
+#createExamStatus.is-error {
+    color: var(--danger);
+}
+
+/* ----------------------------------------------------------
+   9. Questions Builder
+---------------------------------------------------------- */
+
+.questions-builder {
+    padding-top: 22px;
+    border-top: 1px dashed var(--line-strong);
+}
+
+.questions-builder .section-heading {
+    margin-bottom: 16px;
+}
+
+.questions-builder .section-heading h2 {
+    font-size: 17px;
+}
+
+#questionsContainer:empty {
+    display: none;
+}
+
+.question-card {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-inline-start: 4px solid var(--brand);
+    border-radius: var(--r-item);
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.question-card:last-child {
+    margin-bottom: 0;
+}
+
+.question-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.question-card-header h3 {
+    font-size: 15.5px;
+}
+
+.question-card .form-group + .form-group,
+.question-card label + input,
+.question-card input + input,
+.question-card textarea + input {
+    margin-top: 10px;
+}
+
+.question-card textarea,
+.question-card input:not([type="radio"]):not([type="checkbox"]) {
+    width: 100%;
+}
+
+/* ----------------------------------------------------------
+   10. Latest Exam Overview
+---------------------------------------------------------- */
+
+.exam-overview-container {
+    display: grid;
+    gap: 24px;
+}
+
+.exam-overview-container:empty {
+    display: none;
+}
+
+.exam-overview {
+    border-inline-start: 5px solid var(--brand);
+}
+
+.exam-overview > h3 {
+    font-size: 22px;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.exam-overview .section-heading {
+    margin-bottom: 8px;
+}
+
+.exam-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.exam-details div {
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: 12px;
+}
+
+.exam-details span {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.exam-details strong {
+    display: block;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.exam-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 24px;
+    border-style: dashed;
+    border-color: var(--line-strong);
+    box-shadow: none;
+}
+
+.empty-state h2 {
+    font-size: 19px;
+    margin-bottom: 4px;
+}
+
+.empty-state p {
+    color: var(--muted);
+}
+
+/* وضعیت (فعال / غیرفعال) در آزمون اخیر */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.status-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-badge.active {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.status-badge.inactive {
+    background: #eceff2;
+    color: #4b5b68;
+}
+
+/* آمار شرکت‌کنندگان */
+.statistics-section > h2 {
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dashboard-card {
+    padding: 16px 18px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-inline-start: 4px solid var(--line-strong);
+    border-radius: var(--r-item);
+}
+
+/* ۲: تحویل‌داده‌شده = سبز، ۳: در حال انجام = کهربایی */
+.dashboard-card:nth-child(2) { border-inline-start-color: var(--ok); }
+.dashboard-card:nth-child(3) { border-inline-start-color: #d99a1e; }
+
+.dashboard-card h3 {
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.dashboard-card p {
+    color: var(--ink);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* ----------------------------------------------------------
+   11. All Exams
+---------------------------------------------------------- */
+
+#allExamsStatus {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+#allExamsStatus:empty {
+    display: none;
+}
+
+.all-exams-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.exam-item-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-item);
+    min-width: 0;
+}
+
+.exam-item-card h3 {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.exam-item-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.exam-item-meta div {
+    min-width: 0;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border-radius: 10px;
+}
+
+.exam-item-meta span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 2px;
+}
+
+.exam-item-meta strong {
+    display: block;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.exam-item-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.exam-item-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.exam-item-status.active {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.exam-item-status.inactive {
+    background: #eceff2;
+    color: #4b5b68;
+}
+
+.exam-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.exam-item-actions button {
+    flex: 1 1 110px;
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 13.5px;
+}
+
+/* دکمهٔ اصلی کارت آزمون */
+.exam-item-actions .view-exam-participants {
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--brand);
+}
+
+.exam-item-actions .view-exam-participants:hover {
+    background: var(--brand-strong);
+    border-color: var(--brand-strong);
+    color: #fff;
+}
+
+/* ----------------------------------------------------------
+   12. Toggle Button (آزمون اخیر)
+---------------------------------------------------------- */
+
+#toggleExamButton {
+    background: var(--brand);
+    color: #fff;
+    padding: 0 24px;
+}
+
+#toggleExamButton:hover {
+    background: var(--brand-strong);
+}
+
+/* ----------------------------------------------------------
+   13. Participants
+---------------------------------------------------------- */
+
+#participantsCount {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+#participantsList > p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.participant-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-item);
+}
+
+.participant-card:last-child {
+    margin-bottom: 0;
+}
+
+.participant-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+.participant-number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.participant-info h3 {
+    font-size: 16px;
+    margin-bottom: 2px;
+    overflow-wrap: anywhere;
+}
+
+.participant-info p {
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.8;
+}
+
+.participant-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.participant-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.7;
+    white-space: nowrap;
+}
+
+.participant-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.participant-status.submitted {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.participant-status.in-progress {
+    background: var(--warn-soft);
+    color: #8a5a00;
+}
+
+.view-answers-button {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 13.5px;
+    background: var(--surface);
+    color: var(--brand);
+    border-color: var(--line-strong);
+}
+
+.view-answers-button:hover {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand-strong);
+}
+
+.empty-participants {
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-item);
+}
+
+.error-message {
+    padding: 14px 16px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+/* ----------------------------------------------------------
+   14. Answers Modal
+---------------------------------------------------------- */
+
+.answers-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 31, 40, 0.6);
+    -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+    animation: overlay-in 0.18s ease-out;
+}
+
+.answers-modal {
+    width: 100%;
+    max-width: 760px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 28px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--r-sheet);
+    box-shadow: 0 30px 60px -20px rgba(15, 31, 40, 0.5);
+    animation: modal-in 0.22s ease-out;
+}
+
+.answers-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.answers-modal-header h2,
+.answers-modal-header h3 {
+    font-size: 18px;
+}
+
+.answers-modal-close {
+    flex: none;
+    min-height: 40px;
+    padding: 0 18px;
+}
+
+.answers-modal > p {
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.answers-modal > h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.answers-modal > button {
+    margin-top: 14px;
+}
+
+.answer-question {
+    padding: 18px;
+    margin: 14px 0;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-item);
+}
+
+.answer-question h3,
+.answer-question h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.answer-question h3 {
+    font-weight: 600;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.answer-question p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.95;
+}
+
+/* متن پاسخ */
+.answer-question h3 + p {
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+/* نمره */
+.answer-question p + p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13.5px;
+}
+
+@keyframes overlay-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes modal-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ----------------------------------------------------------
+   15. Responsive
+---------------------------------------------------------- */
+
+/* تبلت و لپ‌تاپ کوچک: تک‌ستونه */
+@media (max-width: 1080px) {
+
+    .dashboard-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* تبلت عمودی و موبایل بزرگ */
+@media (max-width: 720px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .dashboard-header {
+        padding: 24px 20px;
+        border-radius: 20px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 22px;
+    }
+
+    .brand-mark {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+    }
+
+    .header-nav {
+        width: 100%;
+    }
+
+    .header-nav a {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .create-exam-section,
+    .exam-overview,
+    .statistics-section,
+    .empty-state,
+    .all-exams-section,
+    .participants-section {
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .participant-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .participant-actions {
+        justify-content: space-between;
+    }
+
+    .view-answers-button {
+        flex: 1 1 140px;
+    }
+
+    .section-heading h2 {
+        font-size: 18px;
+    }
+
+    .all-exams-section .section-heading {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .all-exams-section .section-heading button {
+        width: 100%;
+    }
+
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .question-card {
+        padding: 14px;
+    }
+
+    .all-exams-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* مودال به‌صورت پنل پایین‌صفحه */
+    .answers-modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .answers-modal {
+        max-height: 92vh;
+        padding: 20px 16px;
+        border-radius: 22px 22px 0 0;
+        animation: sheet-in 0.25s ease-out;
+    }
+}
+
+@keyframes sheet-in {
+    from { transform: translateY(40px); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+}
+
+/* موبایل کوچک */
+@media (max-width: 420px) {
+
+    .exam-item-meta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .exam-item-actions button,
+    .exam-actions button {
+        flex: 1 1 100%;
+    }
+
+    .answers-modal-header {
+        flex-wrap: wrap;
+    }
+}
+
+/* کاهش حرکت برای کاربرانی که فعال کرده‌اند */
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* Student Activity Summary */
+
+.activity-summary {
+    margin-top: 18px;
+    padding: 16px;
+    background: #f5f7fa;
+    border: 1px solid #e1e6ed;
+    border-radius: 12px;
+}
+
+.activity-summary h4 {
+    margin: 0 0 14px;
+    font-size: 15px;
+    color: #263445;
+}
+
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.activity-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #e5e9ef;
+    border-radius: 9px;
+}
+
+.activity-item span {
+    font-size: 12px;
+    color: #687586;
+}
+
+.activity-item strong {
+    font-size: 23px;
+    color: #243b53;
+}
+
+.activity-last-time {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: #687586;
+}
+
+@media (max-width: 600px) {
+    .activity-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
